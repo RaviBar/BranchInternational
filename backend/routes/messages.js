@@ -112,18 +112,20 @@ module.exports = (io) => {
       const { customer_id } = await db.get('SELECT customer_id FROM messages WHERE id = ?', [messageId]);
 
       // 4. Insert the agent's reply
+      const isFromCustomerValue = db.type === 'postgres' ? false : 0;
       const replyResult = await db.run(
         `INSERT INTO messages (customer_id, message_body, timestamp, is_from_customer, agent_id, status, current_agent_id, urgency_level)
-         VALUES (?, ?, ?, 0, ?, 'responded', ?, (SELECT urgency_level FROM messages WHERE id = ?))`,
+         VALUES (?, ?, ?, ${isFromCustomerValue}, ?, 'responded', ?, (SELECT urgency_level FROM messages WHERE id = ?))`,
         [customer_id, messageBody, replyTs, agentId, agentId, messageId]
       );
 
       // 5. Update status of original pending messages
+      const isFromCustomerTrue = db.type === 'postgres' ? true : 1;
       await db.run(
         `UPDATE messages
            SET status = 'responded'
          WHERE customer_id = ?
-           AND is_from_customer = 1
+           AND is_from_customer = ${isFromCustomerTrue}
            AND status IN ('pending', 'assigned')
            AND timestamp <= ?`,
         [customer_id, replyTs]
@@ -170,9 +172,10 @@ module.exports = (io) => {
       const urgency = isUrgent ? 'high' : 'normal';
 
       // New messages should reset assignment
+      const isFromCustomerTrueInsert = db.type === 'postgres' ? true : 1;
       const r = await db.run(
         `INSERT INTO messages (customer_id, message_body, timestamp, is_from_customer, status, urgency_level, current_agent_id)
-         VALUES (?, ?, ?, 1, 'pending', ?, NULL)`,
+         VALUES (?, ?, ?, ${isFromCustomerTrueInsert}, 'pending', ?, NULL)`,
         [customerId, messageBody, new Date().toISOString(), urgency]
       );
       
