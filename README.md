@@ -3,7 +3,7 @@
 A customer service messaging web application built with React and Node.js that allows multiple agents to respond to customer inquiries in a streamlined fashion.
 
 ## 🎥 Live Demo
-[![Watch the full demo on Google Drive](./public/demo-preview.gif)](https://drive.google.com/file/d/1n97OPHi8d2PPcjnt2TuTu5Ol0Re3i-9n/view?usp=sharing)
+[![Watch the full demo on Google Drive](./public/customer_service_messaging.gif)](https://drive.google.com/file/d/1n97OPHi8d2PPcjnt2TuTu5Ol0Re3i-9n/view?usp=sharing)
 
 ## Features
 
